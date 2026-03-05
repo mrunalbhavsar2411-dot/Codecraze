@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduBridge — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #2ecc71;
+    --green-dark: #27ae60;
+    --green-light: #eafaf1;
+    --green-mid: #d5f5e3;
+    --green-soft: #a9dfbf;
+    --white: #ffffff;
+    --text: #1a2e1e;
+    --muted: #6b8c73;
+    --border: #c8e6c9;
+    --shadow: rgba(46,204,113,0.15);
+    --error: #e74c3c;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Nunito',sans-serif;
+    background: linear-gradient(135deg, #eafaf1 0%, #f0fdf4 50%, #d5f5e3 100%);
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:20px; position:relative; overflow:hidden;
+  }
+  /* Background decorative circles */
+  body::before {
+    content:''; position:fixed; top:-120px; right:-120px;
+    width:400px; height:400px; border-radius:50%;
+    background: radial-gradient(circle, rgba(46,204,113,0.12), transparent 70%);
+    pointer-events:none;
+  }
+  body::after {
+    content:''; position:fixed; bottom:-100px; left:-100px;
+    width:350px; height:350px; border-radius:50%;
+    background: radial-gradient(circle, rgba(46,204,113,0.1), transparent 70%);
+    pointer-events:none;
+  }
+  .page-wrap { display:flex; width:100%; max-width:960px; min-height:580px; border-radius:28px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,0.1), 0 0 0 1px var(--border); position:relative; z-index:1; }
+
+  /* LEFT PANEL */
+  .left-panel {
+    flex:1; background:linear-gradient(160deg, #2ecc71 0%, #1abc9c 100%);
+    padding:48px 40px; display:flex; flex-direction:column; justify-content:space-between; color:#fff;
+    position:relative; overflow:hidden;
+  }
+  .left-panel::before {
+    content:''; position:absolute; top:-60px; right:-60px;
+    width:250px; height:250px; border-radius:50%;
+    background:rgba(255,255,255,0.08); pointer-events:none;
+  }
+  .left-panel::after {
+    content:''; position:absolute; bottom:-40px; left:50px;
+    width:180px; height:180px; border-radius:50%;
+    background:rgba(255,255,255,0.06); pointer-events:none;
+  }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand-icon { width:46px; height:46px; background:rgba(255,255,255,0.25); backdrop-filter:blur(10px); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .brand-name { font-size:24px; font-weight:900; letter-spacing:-0.5px; }
+  .left-hero { position:relative; z-index:1; }
+  .left-hero h2 { font-family:'Lora',serif; font-size:clamp(22px,3vw,30px); font-weight:600; line-height:1.4; margin-bottom:16px; }
+  .left-hero p { font-size:15px; opacity:.85; line-height:1.7; }
+  .feature-list { display:flex; flex-direction:column; gap:12px; position:relative; z-index:1; }
+  .feature-item { display:flex; align-items:center; gap:10px; font-size:14px; opacity:.9; }
+  .feature-item span:first-child { width:28px; height:28px; background:rgba(255,255,255,0.2); border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:14px; }
+
+  /* RIGHT PANEL */
+  .right-panel { flex:1; background:var(--white); padding:48px 44px; display:flex; flex-direction:column; justify-content:center; }
+  .right-panel h1 { font-size:28px; font-weight:900; color:var(--text); margin-bottom:6px; letter-spacing:-0.5px; }
+  .right-panel > p { color:var(--muted); font-size:15px; margin-bottom:32px; }
+
+  /* TABS */
+  .tabs { display:flex; background:var(--green-light); border-radius:12px; padding:4px; margin-bottom:28px; }
+  .tab { flex:1; padding:10px; text-align:center; font-size:14px; font-weight:700; border-radius:9px; cursor:pointer; transition:.2s; color:var(--muted); }
+  .tab.active { background:var(--white); color:var(--green-dark); box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+
+  /* MOCK USER CARDS */
+  .mock-users { display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap; }
+  .mock-user { display:flex; align-items:center; gap:8px; padding:8px 14px; background:var(--green-light); border:1.5px solid var(--border); border-radius:100px; cursor:pointer; transition:.2s; font-size:13px; font-weight:600; color:var(--text); }
+  .mock-user:hover, .mock-user.active { background:var(--green-mid); border-color:var(--green); }
+  .mock-user-ava { width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#fff; flex-shrink:0; }
+
+  /* FORM */
+  .field { margin-bottom:18px; }
+  .field label { display:block; font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; margin-bottom:7px; }
+  .input-wrap { position:relative; }
+  .input-wrap .icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:16px; pointer-events:none; }
+  .field input {
+    width:100%; padding:13px 14px 13px 42px;
+    background:var(--green-light); border:1.5px solid var(--border);
+    border-radius:12px; color:var(--text); font-family:'Nunito',sans-serif;
+    font-size:15px; font-weight:600; transition:.2s; outline:none;
+  }
+  .field input:focus { background:var(--white); border-color:var(--green); box-shadow:0 0 0 4px var(--shadow); }
+  .field input::placeholder { color:var(--green-soft); font-weight:400; }
+  .forgot { text-align:right; font-size:13px; color:var(--green-dark); font-weight:700; cursor:pointer; margin-top:-12px; margin-bottom:20px; }
+  .forgot:hover { text-decoration:underline; }
+  .btn-login {
+    width:100%; padding:15px; background:linear-gradient(135deg,var(--green),var(--green-dark));
+    border:none; border-radius:12px; color:#fff; font-family:'Nunito',sans-serif;
+    font-size:16px; font-weight:800; cursor:pointer; transition:.25s; letter-spacing:.3px;
+    box-shadow:0 6px 20px var(--shadow);
+  }
+  .btn-login:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(46,204,113,0.35); }
+  .btn-login:active { transform:translateY(0); }
+
+  /* Error */
+  .error-msg { background:#fef2f2; border:1px solid #fca5a5; color:#dc2626; padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600; margin-bottom:16px; display:none; }
+  .error-msg.show { display:block; }
+
+  /* Divider */
+  .or-divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--muted); font-size:13px; }
+  .or-divider::before, .or-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* Guest btn */
+  .btn-guest { width:100%; padding:13px; background:var(--white); border:1.5px solid var(--border); border-radius:12px; color:var(--text); font-family:'Nunito',sans-serif; font-size:15px; font-weight:700; cursor:pointer; transition:.2s; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .btn-guest:hover { border-color:var(--green); background:var(--green-light); }
+
+  /* Signup form extra */
+  .name-row { display:flex; gap:12px; }
+  .name-row .field { flex:1; }
+
+  @media(max-width:720px){
+    .page-wrap { flex-direction:column; min-height:auto; border-radius:20px; }
+    .left-panel { padding:32px 28px; }
+    .left-panel .feature-list { display:none; }
+    .right-panel { padding:32px 28px; }
+  }
+  @media(max-width:420px){
+    .page-wrap { border-radius:16px; }
+    .right-panel { padding:24px 20px; }
+    .left-panel { padding:24px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-name">EduBridge</div>
+    </div>
+    <div class="left-hero">
+      <h2>"Equal access to<br>quality education<br>for every student."</h2>
+      <p>Personalized learning paths, adaptive quizzes, and intelligent feedback to help you reach your potential.</p>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item"><span>📚</span><span>6 Computer Engineering Subjects</span></div>
+      <div class="feature-item"><span>🧠</span><span>AI-powered study tips & recommendations</span></div>
+      <div class="feature-item"><span>📊</span><span>Real-time progress dashboard</span></div>
+      <div class="feature-item"><span>🏆</span><span>Achievement badges & leaderboard</span></div>
+      <div class="feature-item"><span>🆓</span><span>100% free for all students</span></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <h1>Welcome back 👋</h1>
+    <p>Sign in to continue your learning journey</p>
+
+    <div class="tabs">
+      <div class="tab active" id="tabLogin" onclick="switchTab('login')">Sign In</div>
+      <div class="tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</div>
+    </div>
+
+    <!-- Mock user quick-select -->
+    <div id="mockSection">
+      <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;">Quick Login — Mock Students</div>
+      <div class="mock-users">
+        <div class="mock-user active" onclick="fillMock('Alex Kumar','alex@student.com','demo1234',this)" id="mock0">
+          <div class="mock-user-ava" style="background:#2ecc71;">A</div> Alex K.
+        </div>
+        <div class="mock-user" onclick="fillMock('Priya Sharma','priya@student.com','demo1234',this)" id="mock1">
+          <div class="mock-user-ava" style="background:#3498db;">P</div> Priya S.
+        </div>
+        <div class="mock-user" onclick="fillMock('Rajan Mehta','rajan@student.com','demo1234',this)" id="mock2">
+          <div class="mock-user-ava" style="background:#e67e22;">R</div> Rajan M.
+        </div>
+        <div class="mock-user" onclick="fillMock('Sara Ali','sara@student.com','demo1234',this)" id="mock3">
+          <div class="mock-user-ava" style="background:#9b59b6;">S</div> Sara A.
+        </div>
+      </div>
+    </div>
+
+    <div class="error-msg" id="errorMsg">⚠️ Invalid credentials. Try a mock account above.</div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="field">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <span class="icon">✉️</span>
+          <input type="email" id="loginEmail" placeholder="you@student.com" value="alex@student.com">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="icon">🔒</span>
+          <input type="password" id="loginPass" placeholder="••••••••" value="demo1234">
+        </div>
+      </div>
+      <div class="forgot">Forgot password?</div>
+      <button class="btn-login" onclick="doLogin()">Sign In →</button>
+      <div class="or-divider">or</div>
+      <button class="btn-guest" onclick="guestLogin()">🚀 Continue as Guest</button>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm" style="display:none;">
+      <div class="name-row">
+        <div class="field">
+          <label>First Name</label>
+          <div class="input-wrap">
+            <span class="icon">👤</span>
+            <input type="text" id="signupFirst" placeholder="Alex">
+          </div>
+        </div>
+        <div class="field">
+          <label>Last Name</label>
+          <div class="input-wrap">
+            <span class="icon">👤</span>
+            <input type="text" id="signupLast" placeholder="Kumar">
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <span class="icon">✉️</span>
+          <input type="email" id="signupEmail" placeholder="you@student.com">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="icon">🔒</span>
+          <input type="password" id="signupPass" placeholder="Min. 8 characters">
+        </div>
+      </div>
+      <button class="btn-login" onclick="doSignup()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VALID = ['alex@student.com','priya@student.com','rajan@student.com','sara@student.com'];
+
+function fillMock(name, email, pass, el) {
+  document.querySelectorAll('.mock-user').forEach(m=>m.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('loginEmail').value = email;
+  document.getElementById('loginPass').value = pass;
+  sessionStorage.setItem('eb_user', name);
+}
+
+function switchTab(t) {
+  if(t==='login'){
+    document.getElementById('tabLogin').classList.add('active');
+    document.getElementById('tabSignup').classList.remove('active');
+    document.getElementById('loginForm').style.display='block';
+    document.getElementById('signupForm').style.display='none';
+    document.getElementById('mockSection').style.display='block';
+  } else {
+    document.getElementById('tabSignup').classList.add('active');
+    document.getElementById('tabLogin').classList.remove('active');
+    document.getElementById('signupForm').style.display='block';
+    document.getElementById('loginForm').style.display='none';
+    document.getElementById('mockSection').style.display='none';
+  }
+  document.getElementById('errorMsg').classList.remove('show');
+}
+
+function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+  if(!email || !pass){ document.getElementById('errorMsg').classList.add('show'); return; }
+  if(pass === 'demo1234'){
+    const name = VALID.includes(email) ? email.split('@')[0] : email.split('@')[0];
+    const display = name.charAt(0).toUpperCase() + name.slice(1);
+    sessionStorage.setItem('eb_user', display);
+    sessionStorage.setItem('eb_email', email);
+    window.location.href = 'welcome.html';
+  } else {
+    document.getElementById('errorMsg').classList.add('show');
+  }
+}
+
+function guestLogin(){
+  sessionStorage.setItem('eb_user','Guest');
+  sessionStorage.setItem('eb_email','guest@edubridge.com');
+  window.location.href = 'welcome.html';
+}
+
+function doSignup(){
+  const first = document.getElementById('signupFirst').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const pass = document.getElementById('signupPass').value.trim();
+  if(!first||!email||pass.length<8){ alert('Please fill all fields (password min 8 chars).'); return; }
+  sessionStorage.setItem('eb_user', first);
+  sessionStorage.setItem('eb_email', email);
+  window.location.href = 'welcome.html';
+}
+
+// Set default mock user
+if(!sessionStorage.getItem('eb_user')) sessionStorage.setItem('eb_user','Alex');
+</script>
+</body>
+</html>
